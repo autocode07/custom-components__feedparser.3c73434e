@@ -1,0 +1,5 @@
+{
+  "name": "Feedparser",
+  "homeassistant": "2021.4.0",
+  "render_readme": true
+}
