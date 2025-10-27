@@ -110,10 +110,6 @@ class FeedParserSensor(SensorEntity):
         """Parse the feed and update the state of the sensor."""
         parsed_feed: FeedParserDict = feedparser.parse(self._feed)
 
-        if not parsed_feed:
-            self._attr_native_value = None
-            return
-
         # set the sensor value to the amount of entries
         self._attr_native_value = (
             self._show_topn
