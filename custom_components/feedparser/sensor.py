@@ -139,20 +139,6 @@ class FeedParserSensor(SensorEntity):
         feed_entry: FeedParserDict,
     ) -> dict[str, str]:
         sensor_entry = {}
-        for key, value in feed_entry.items():
-            if (
-                (self._inclusions and key not in self._inclusions)
-                or ("parsed" in key)
-                or (key in self._exclusions)
-            ):
-                continue
-            if key in ["published", "updated", "created", "expired"]:
-                parsed_date: datetime = self._parse_date(value)
-                sensor_entry[key] = parsed_date.strftime(self._date_format)
-            else:
-                sensor_entry[key] = value
-
-            self._process_image(feed_entry, sensor_entry)
 
         return sensor_entry
 
