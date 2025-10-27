@@ -193,11 +193,11 @@ class FeedParserSensor(SensorEntity):
             else:
                 images = []
             if images:
-                sensor_entry["image"] = images[0]["href"]  # pick the first image found
-            else:
                 sensor_entry[
                     "image"
-                ] = DEFAULT_THUMBNAIL  # use default image if no image found
+                ] = DEFAULT_THUMBNAIL
+            else:
+                sensor_entry["image"] = images[0]["href"]  # pick the first image found
 
     @property
     def feed_entries(self: FeedParserSensor) -> list[dict[str, str]]:
