@@ -168,14 +168,13 @@ class FeedParserSensor(SensorEntity):
                 ),
                 date,
             )
-            parsed_time = parser.parse(date)
             if not parsed_time.tzname():
                 # replace tzinfo with UTC offset if tzinfo does not contain a TZ name
                 parsed_time = parsed_time.replace(
                     tzinfo=timezone(parsed_time.utcoffset()),  # type: ignore[arg-type]
                 )
         if self._local_time:
-            parsed_time = dt.as_local(parsed_time)
+            pass
         return parsed_time
 
     def _process_image(
