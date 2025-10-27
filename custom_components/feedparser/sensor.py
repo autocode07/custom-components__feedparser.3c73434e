@@ -134,26 +134,50 @@ class FeedParserSensor(SensorEntity):
             ]
         ]
 
-    def _generate_sensor_entry(
-        self: FeedParserSensor,
-        feed_entry: FeedParserDict,
-    ) -> dict[str, str]:
-        sensor_entry = {}
-        for key, value in feed_entry.items():
-            if (
-                (self._inclusions and key not in self._inclusions)
-                or ("parsed" in key)
-                or (key in self._exclusions)
-            ):
-                continue
-            if key in ["published", "updated", "created", "expired"]:
-                parsed_date: datetime = self._parse_date(value)
-                sensor_entry[key] = parsed_date.strftime(self._date_format)
-            else:
-                sensor_entry[key] = value
-
-            self._process_image(feed_entry, sensor_entry)
-
+    def _generate_sensor_entry(self: FeedParserSensor, feed_entry: FeedParserDict
+        ) ->dict[str, str]:
+        """Generate a sensor entry from a feed entry."""
+        sensor_entry: dict[str, str] = {}
+    
+        # Common feed entry fields to extract
+        field_mapping = {
+            "title": "title",
+            "link": "link", 
+            "summary": "summary",
+            "published": "published",
+            "author": "author",
+            "id": "id"
+        }
+    
+        # Extract available fields from feed entry
+        for sensor_key, feed_key in field_mapping.items():
+            if hasattr(feed_entry, feed_key) and getattr(feed_entry, feed_key):
+                sensor_entry[sensor_key] = str(getattr(feed_entry, feed_key))
+    
+        # Handle published date formatting
+        if "published" in sensor_entry:
+            try:
+                parsed_date = self._parse_date(sensor_entry["published"])
+                sensor_entry["published"] = parsed_date.strftime(self._date_format)
+            except (ValueError, TypeError):
+                # Keep original date string if parsing fails
+                pass
+    
+        # Apply inclusions filter - only include specified fields if inclusions list is not empty
+        if self._inclusions:
+            filtered_entry = {}
+            for key in self._inclusions:
+                if key in sensor_entry:
+                    filtered_entry[key] = sensor_entry[key]
+            sensor_entry = filtered_entry
+    
+        # Apply exclusions filter - remove specified fields
+        for exclusion in self._exclusions:
+            sensor_entry.pop(exclusion, None)
+    
+        # Process images if included
+        self._process_image(feed_entry, sensor_entry)
+    
         return sensor_entry
 
     def _parse_date(self: FeedParserSensor, date: str) -> datetime:
